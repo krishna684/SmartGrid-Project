@@ -34,7 +34,13 @@ export interface Alert {
   packetCount: number;
   status: 'detected' | 'mitigated' | 'analyzing';
   mitigationType: 'Rule-based' | 'LLM-Optimized' | 'None';
-  severity: 'high' | 'medium' | 'low';
+  severity: 'critical' | 'high' | 'medium' | 'low';
+  llmAnalysis?: string;
+  // New detailed fields
+  packetTrace?: string;
+  mitigationAction?: string;
+  ruleBasedAction?: string;
+  llmVerification?: string;
 }
 
 export interface LogEntry {

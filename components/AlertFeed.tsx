@@ -1,6 +1,6 @@
 import React from 'react';
 import { Alert } from '../types';
-import { AlertTriangle, ShieldCheck, Cpu } from 'lucide-react';
+import { AlertTriangle, ShieldCheck, Cpu, AlertOctagon } from 'lucide-react';
 
 interface AlertFeedProps {
   alerts: Alert[];
@@ -31,8 +31,12 @@ const AlertFeed: React.FC<AlertFeedProps> = ({ alerts, onSelect, selectedId }) =
           >
             <div className="flex justify-between items-start mb-2">
               <div className="flex items-center gap-2">
-                <AlertTriangle className={`w-4 h-4 ${alert.severity === 'high' ? 'text-red-500' : 'text-amber-500'}`} />
-                <span className="text-xs font-mono text-slate-400">{alert.timestamp}</span>
+                {alert.severity === 'critical' ? (
+                    <AlertOctagon className="w-4 h-4 text-purple-500" />
+                ) : (
+                    <AlertTriangle className={`w-4 h-4 ${alert.severity === 'high' ? 'text-red-500' : 'text-amber-500'}`} />
+                )}
+                <span className="text-xs font-mono text-slate-400">{alert.timestamp.split('T')[1]?.substring(0,8) || alert.timestamp}</span>
               </div>
               <span className={`text-[10px] uppercase font-bold px-1.5 py-0.5 rounded ${
                   alert.status === 'detected' ? 'bg-red-950 text-red-400' : 'bg-amber-950 text-amber-400'
@@ -55,10 +59,10 @@ const AlertFeed: React.FC<AlertFeedProps> = ({ alerts, onSelect, selectedId }) =
             </div>
 
             <div className="mt-3 flex items-center gap-2 pt-2 border-t border-slate-800/50">
-               {alert.mitigationType === 'Rule-based' && (
+               {alert.mitigationType !== 'None' && (
                    <div className="flex items-center gap-1 text-[10px] text-cyan-400">
                        <ShieldCheck className="w-3 h-3" />
-                       Rule-Based Mitigation Active
+                       Mitigation Active
                    </div>
                )}
                 {alert.status === 'analyzing' && (
