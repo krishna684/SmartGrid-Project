@@ -1,16 +1,19 @@
 import React from 'react';
 import { Alert, LogEntry } from '../types';
-import { Terminal, Shield, FileText, CheckCircle, ArrowRight, BrainCircuit, Sparkles, AlertOctagon, GitMerge } from 'lucide-react';
+import { Terminal, Shield, FileText, CheckCircle, BrainCircuit, Sparkles, AlertOctagon, GitMerge } from 'lucide-react';
 
 interface MitigationPanelProps {
   alert: Alert | null;
   logs: LogEntry[];
+  className?: string;
 }
 
-const MitigationPanel: React.FC<MitigationPanelProps> = ({ alert, logs }) => {
+const MitigationPanel: React.FC<MitigationPanelProps> = ({ alert, logs, className = 'h-full' }) => {
+  const containerClasses = `${className} bg-slate-900 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-sm transition-all`;
+
   if (!alert) {
     return (
-      <div className="h-full flex flex-col items-center justify-center text-slate-600 bg-slate-900 border border-slate-800 rounded-xl p-8 min-h-[300px]">
+      <div className={`${containerClasses} items-center justify-center text-slate-600 p-8 min-h-[300px]`}>
         <Shield className="w-12 h-12 mb-4 opacity-20" />
         <p className="text-center">Select a security event to view mitigation details.</p>
       </div>
@@ -21,8 +24,8 @@ const MitigationPanel: React.FC<MitigationPanelProps> = ({ alert, logs }) => {
   const tsharkFilter = "tcp.port in {20002..20012} && dnp3";
 
   return (
-    <div className="h-full bg-slate-900 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-sm">
-      <div className="p-3 md:p-4 border-b border-slate-800 bg-slate-900/50 flex items-center justify-between sticky top-0 z-10">
+    <div className={containerClasses}>
+      <div className="p-3 md:p-4 border-b border-slate-800 bg-slate-900/50 flex items-center justify-between sticky top-0 z-20 backdrop-blur-md">
         <div className="flex items-center gap-2">
             <Terminal className="w-4 h-4 text-slate-400" />
             <h2 className="text-sm font-semibold text-slate-200">Event Analysis & Mitigation</h2>
@@ -34,7 +37,7 @@ const MitigationPanel: React.FC<MitigationPanelProps> = ({ alert, logs }) => {
         )}
       </div>
 
-      <div className="p-3 md:p-4 overflow-y-auto space-y-6 flex-1">
+      <div className="p-3 md:p-4 overflow-y-auto space-y-6 flex-1 scroll-smooth">
         
         {/* Detection Details */}
         <div className="space-y-2">
@@ -87,7 +90,7 @@ const MitigationPanel: React.FC<MitigationPanelProps> = ({ alert, logs }) => {
                   <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-cyan-900/30 border border-cyan-500/50 flex items-center justify-center text-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.2)] shrink-0 group relative">
                       <Shield className="w-4 h-4 md:w-5 md:h-5" />
                       {alert.ruleBasedAction && (
-                          <div className="absolute bottom-full mb-2 w-48 p-2 bg-cyan-950 border border-cyan-800 text-[10px] text-cyan-200 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 text-center">
+                          <div className="absolute bottom-full mb-2 w-48 p-2 bg-cyan-950 border border-cyan-800 text-[10px] text-cyan-200 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 text-center shadow-xl">
                               Fallback: Temporary Block
                           </div>
                       )}
@@ -112,7 +115,7 @@ const MitigationPanel: React.FC<MitigationPanelProps> = ({ alert, logs }) => {
            </div>
         </div>
         
-        {/* Verification Logic - New Section */}
+        {/* Verification Logic */}
         {(alert.ruleBasedAction || alert.mitigationAction) && (
             <div className="space-y-2">
                 <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-2">

@@ -6,11 +6,12 @@ interface AlertFeedProps {
   alerts: Alert[];
   onSelect: (id: string) => void;
   selectedId?: string;
+  className?: string;
 }
 
-const AlertFeed: React.FC<AlertFeedProps> = ({ alerts, onSelect, selectedId }) => {
+const AlertFeed: React.FC<AlertFeedProps> = ({ alerts, onSelect, selectedId, className = 'h-full' }) => {
   return (
-    <div className="flex flex-col h-full bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
+    <div className={`${className} flex flex-col bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm`}>
       <div className="p-3 md:p-4 border-b border-slate-800 flex justify-between items-center bg-slate-900/80 backdrop-blur sticky top-0 z-10">
         <h2 className="text-sm font-semibold text-slate-200">Security Events</h2>
         <span className="bg-red-900/30 text-red-400 text-xs px-2 py-0.5 rounded-full border border-red-900/50">
@@ -18,7 +19,7 @@ const AlertFeed: React.FC<AlertFeedProps> = ({ alerts, onSelect, selectedId }) =
         </span>
       </div>
       
-      <div className="flex-1 overflow-y-auto p-2 space-y-2">
+      <div className="flex-1 overflow-y-auto p-2 space-y-2 scroll-smooth">
         {alerts.map((alert) => (
           <div
             key={alert.id}

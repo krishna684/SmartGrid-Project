@@ -4,7 +4,7 @@ import AlertFeed from './components/AlertFeed';
 import MitigationPanel from './components/MitigationPanel';
 import { INITIAL_NODES, INITIAL_LINKS, MOCK_ALERTS, MOCK_LOGS } from './constants';
 import { NetworkNode, Alert } from './types';
-import { Activity, ShieldCheck, Wifi, Lock, Menu } from 'lucide-react';
+import { Activity, ShieldCheck, Wifi, Lock } from 'lucide-react';
 
 const App: React.FC = () => {
   const [nodes, setNodes] = useState<NetworkNode[]>(INITIAL_NODES);
@@ -28,10 +28,10 @@ const App: React.FC = () => {
   }, [selectedAlert]);
 
   return (
-    <div className="flex flex-col min-h-screen bg-slate-950 text-slate-200 lg:h-screen lg:overflow-hidden font-sans selection:bg-indigo-500/30">
+    <div className="flex flex-col min-h-screen lg:h-screen bg-slate-950 text-slate-200 font-sans selection:bg-indigo-500/30 overflow-x-hidden">
       
-      {/* Header */}
-      <header className="h-14 border-b border-slate-800 bg-slate-900/50 backdrop-blur flex items-center px-4 md:px-6 justify-between flex-shrink-0 z-20 sticky top-0 lg:relative w-full">
+      {/* Header - Sticky on Mobile, Static on Desktop */}
+      <header className="h-14 border-b border-slate-800 bg-slate-900/80 backdrop-blur flex items-center px-4 md:px-6 justify-between flex-shrink-0 z-30 sticky top-0 lg:relative w-full">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 bg-indigo-600 rounded flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
             <Activity className="text-white w-5 h-5" />
@@ -75,19 +75,22 @@ const App: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Content Grid */}
-      <main className="flex-1 p-2 md:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-y-auto lg:overflow-hidden">
+      {/* Main Content Grid 
+          Mobile: Standard flex column, window scrolling.
+          Desktop: Grid, fixed height, internal scrolling containers.
+      */}
+      <main className="flex-1 p-3 md:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-y-auto lg:overflow-hidden">
         
         {/* Left Column: Topology & Stats */}
-        <div className="lg:col-span-7 flex flex-col gap-4 lg:h-full">
+        <div className="lg:col-span-7 flex flex-col gap-4 lg:h-full lg:min-h-0">
            
-           {/* Map Container */}
-           <div className="h-[350px] md:h-[450px] lg:h-auto lg:flex-1 min-h-0 relative">
+           {/* Map Container - Fixed height on mobile, Flex on desktop */}
+           <div className="h-[350px] sm:h-[400px] lg:h-auto lg:flex-1 w-full bg-slate-900 rounded-xl border border-slate-800 relative shadow-inner overflow-hidden shrink-0">
                <TopologyMap nodes={nodes} links={INITIAL_LINKS} selectedAlertId={selectedAlertId} />
            </div>
            
-           {/* Quick Stats Row */}
-           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 md:gap-4 lg:h-32 shrink-0">
+           {/* Quick Stats Row - Stacked on mobile, Grid on desktop */}
+           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 shrink-0 lg:h-32">
               <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-row items-center justify-between sm:flex-col sm:items-start sm:justify-between shadow-sm">
                  <div className="text-slate-500 text-xs font-semibold uppercase">Mitigated Attacks</div>
                  <div className="flex items-end gap-2 sm:block">
@@ -107,7 +110,7 @@ const App: React.FC = () => {
                  </div>
               </div>
               
-              <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-row items-center justify-between sm:flex-col sm:items-start sm:justify-between shadow-sm sm:col-span-2 md:col-span-1">
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-row items-center justify-between sm:flex-col sm:items-start sm:justify-between shadow-sm sm:col-span-2 lg:col-span-1">
                  <div className="text-slate-500 text-xs font-semibold uppercase">Active Rules</div>
                  <div className="flex items-end gap-2 sm:block">
                     <div className="text-2xl md:text-3xl font-bold text-white">8</div>
@@ -118,23 +121,23 @@ const App: React.FC = () => {
         </div>
 
         {/* Right Column: Alerts & Mitigation */}
-        <div className="lg:col-span-5 flex flex-col gap-4 lg:h-full pb-4 lg:pb-0">
+        <div className="lg:col-span-5 flex flex-col gap-4 lg:h-full lg:min-h-0 pb-4 lg:pb-0">
            
-           {/* Alert Feed */}
-           <div className="h-[300px] lg:flex-1 lg:min-h-0">
-               <AlertFeed alerts={alerts} onSelect={setSelectedAlertId} selectedId={selectedAlertId} />
+           {/* Alert Feed: Fixed height on mobile to save space, Flex on desktop */}
+           <div className="h-[350px] lg:h-auto lg:flex-1 lg:min-h-0 shrink-0">
+               <AlertFeed alerts={alerts} onSelect={setSelectedAlertId} selectedId={selectedAlertId} className="h-full" />
            </div>
            
-           {/* Mitigation Panel */}
-           <div className="h-auto min-h-[450px] lg:flex-[1.2] lg:min-h-0 lg:h-auto">
-               <MitigationPanel alert={selectedAlert} logs={MOCK_LOGS} />
+           {/* Mitigation Panel: Auto height on mobile (window scroll), Flex on desktop (inner scroll) */}
+           <div className="h-auto min-h-[500px] lg:min-h-0 lg:flex-[1.4] lg:h-full">
+               <MitigationPanel alert={selectedAlert} logs={MOCK_LOGS} className="h-full" />
            </div>
         </div>
 
       </main>
 
       {/* Footer */}
-      <footer className="h-auto py-2 md:h-6 md:py-0 bg-slate-950 border-t border-slate-900 flex flex-col md:flex-row items-center justify-between px-6 text-[10px] text-slate-600 gap-1 shrink-0">
+      <footer className="h-auto py-3 lg:h-8 lg:py-0 bg-slate-950 border-t border-slate-900 flex flex-col md:flex-row items-center justify-between px-6 text-[10px] text-slate-600 gap-1 shrink-0">
         <span>&copy; 2025 SmartGrid Project Team</span>
         <span className="hidden md:inline">•</span>
         <span>Mentor: Harshavardhan Chintapatla</span>
