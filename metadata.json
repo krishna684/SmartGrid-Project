@@ -1,0 +1,5 @@
+{
+  "name": "SmartGrid Defender",
+  "description": "A security dashboard for distributed SDN smart grids, visualizing DNP3 attack detection and mitigation workflows.",
+  "requestFramePermissions": []
+}
